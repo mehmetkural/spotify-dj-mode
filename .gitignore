@@ -1,0 +1,21 @@
+# kimlik bilgileri
+.env
+cache/
+*.log
+logs_*.txt
+
+# uretilen veriler / telifli ses
+audio/
+out/
+*.wav
+*.mp3
+
+# sistem
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+
+# derleme ciktilari
+djmode/app/DJMode
+djmode/app/*.app/

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>DJ Mode</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 600px at 15% -10%,#1a2338 0%,#0b0b10 55%);
+ color:#e9e9f2;font:16px/1.5 -apple-system,Inter,system-ui,sans-serif;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:26px;padding:40px 24px}
+h1{font-size:13px;letter-spacing:.35em;color:#7c869c;font-weight:600;margin:0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(880px,100%)}
+.card{background:#12121a;border:1px solid #1f1f2b;border-radius:18px;padding:22px 24px;min-height:170px;
+ display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.card.now{border-color:#1f3a2f}
+.card.now::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#0f2a1f,transparent 65%);opacity:.5}
+.lbl{font-size:11px;letter-spacing:.22em;color:#6f7a90;position:relative}
+.ttl{font-size:20px;font-weight:650;line-height:1.25;margin:8px 0 2px;position:relative}
+.art{color:#8b93a7;font-size:13.5px;position:relative}
+.meta{display:flex;gap:14px;align-items:baseline;position:relative;margin-top:10px}
+.bpm{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:#4ade80}
+.bpm small{font-size:12px;color:#6f7a90;font-weight:500;margin-left:4px}
+.key{font-size:13px;color:#a5b4fc;background:#1a1a2e;border-radius:6px;padding:2px 8px}
+.delta{font-size:13px;margin-left:auto;color:#8b93a7}
+.bar{height:4px;background:#1c1c26;border-radius:2px;overflow:hidden;margin-top:14px;position:relative}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#4ade80);width:0;transition:width .8s linear}
+.controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;transition:transform .12s,filter .2s}
+button:active{transform:scale(.97)}
+#go{padding:22px 54px;font-size:19px;font-weight:700;letter-spacing:.04em;
+ background:linear-gradient(135deg,#22c55e,#0ea5e9);color:#04120a;box-shadow:0 12px 40px -12px #22c55e}
+#go:disabled{filter:grayscale(1) brightness(.6);cursor:wait}
+.ghost{background:#15151f;color:#c7cce0;border:1px solid #24243a;padding:12px 20px;font-size:14px}
+.ghost.on{background:#1b2a22;border-color:#2f6b4a;color:#7ee2a8}
+.row{display:flex;gap:10px;align-items:center;color:#8b93a7;font-size:13px}
+.modes{display:flex;gap:8px}
+.modes button{background:#15151f;border:1px solid #24243a;color:#9aa2b8;padding:8px 16px;font-size:12px;letter-spacing:.08em;font-weight:600}
+.modes button.on{background:#1b2a22;border-color:#2f6b4a;color:#7ee2a8}
+input[type=range]{accent-color:#22c55e;width:130px}
+#hint{color:#5d6478;font-size:12.5px;text-align:center;max-width:620px}
+kbd{background:#1b1b26;border:1px solid #2a2a3a;border-radius:5px;padding:1px 6px;font-size:12px;color:#c7cce0}
+.pill{position:fixed;top:18px;right:22px;font-size:12px;color:#6f7a90;display:flex;gap:8px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:#3a3a4a}
+.dot.live{background:#22c55e;box-shadow:0 0 10px #22c55e}
+</style></head><body>
+<div class="pill"><span class="dot" id="dot"></span><span id="dev">bağlanıyor…</span></div>
+<h1>DJ MODE</h1>
+<div class="cards">
+  <div class="card now">
+    <div><div class="lbl">ŞİMDİ ÇALIYOR</div><div class="ttl" id="nT">—</div><div class="art" id="nA"></div></div>
+    <div><div class="meta"><div class="bpm" id="nB">—<small>BPM</small></div><span class="key" id="nK"></span></div>
+    <div class="bar"><i id="prog"></i></div></div>
+  </div>
+  <div class="card">
+    <div><div class="lbl">SIRADAKİ</div><div class="ttl" id="xT">—</div><div class="art" id="xA"></div></div>
+    <div class="meta"><div class="bpm" style="color:#7dd3fc" id="xB">—<small>BPM</small></div>
+    <span class="key" id="xK"></span><span class="delta" id="dlt"></span></div>
+  </div>
+</div>
+<div class="modes" id="modes">
+  <button data-m="fade">FADE</button><button data-m="slam">SLAM</button>
+  <button data-m="cut">CUT</button><button data-m="dip">DIP</button><button data-m="slow">SLOW</button><button data-m="oto">OTO</button>
+</div>
+<div class="controls">
+  <button id="go">GEÇİŞ →</button>
+  <button class="ghost" id="play">Duraklat</button>
+  <button class="ghost" id="auto">AUTO geçiş</button>
+</div>
+<div class="row"><span>fade</span><input type="range" id="fade" min="0.3" max="4" step="0.1" value="1.5"><span id="fadeV">1.5 sn</span></div>
+<div id="hint">Geçiş: ses <b>fade</b> ile kısılır → sıradaki parça başlar → ses geri açılır.<br>
+<kbd>→</kbd> geçiş · <kbd>boşluk</kbd> duraklat · AUTO açıkken parça bitmeden kendisi geçer.</div>
+<script>
+let S={}, autoNextAt=0;
+const $=id=>document.getElementById(id);
+async function tick(){
+  try{
+    const r=await fetch('/api/state'); const d=await r.json();
+    if(d.needs_auth){ $('dev').textContent='Spotify bağlı değil';
+      if(!document.querySelector('#authBtn')){
+        const b=document.createElement('button'); b.id='authBtn'; b.className='ghost'; b.textContent='Spotify’a bağlan';
+        b.onclick=async()=>{b.textContent='tarayıcıda onayla…'; await fetch('/api/auth');
+          setTimeout(()=>{b.remove();tick();},4000);};
+        document.querySelector('.controls').prepend(b);
+      }
+      return;
+    }
+    S=d;
+    $('dev').textContent=(d.device||'cihaz yok')+(d.playing?' · çalıyor':' · durdu');
+    $('dot').className='dot'+(d.playing?' live':'');
+    $('nT').textContent=d.now.title||'—'; $('nA').textContent=d.now.artist||'';
+    $('nB').innerHTML=(d.now.bpm?d.now.bpm.toFixed(1):'?')+'<small>BPM</small>';
+    $('nK').textContent=d.now.key||''; $('nK').style.display=d.now.key?'':'none';
+    $('prog').style.width=d.now.dur?Math.min(100,100*d.progress/d.now.dur)+'%':'0%';
+    if(d.next){
+      $('xT').textContent=d.next.title; $('xA').textContent=d.next.artist;
+      $('xB').innerHTML=(d.next.bpm?d.next.bpm.toFixed(1):'?')+'<small>BPM</small>';
+      $('xK').textContent=d.next.key||''; $('xK').style.display=d.next.key?'':'none';
+      if(d.now.bpm&&d.next.bpm){const df=d.next.bpm-d.now.bpm;
+        $('dlt').textContent=(df>=0?'+':'')+df.toFixed(1)+' BPM'+
+          (d.mode==='oto'&&d.predicted?' · '+d.predicted.toUpperCase():'');}
+    }
+    $('play').textContent=d.playing?'Duraklat':'Devam';
+    $('auto').classList.toggle('on',d.auto);
+    document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===d.mode));
+    $('fadeV').textContent=d.fade.toFixed(1)+' sn';
+    $('go').disabled=!!d.busy;
+    // auto gecis
+    if(d.auto&&d.playing&&!d.busy&&d.now.dur){
+      const left=d.now.dur-d.progress;
+      if(left<d.fade*1000+700&&left>0) fetch('/api/next',{method:'POST'});
+    }
+  }catch(e){ $('dev').textContent='sunucu yok'; }
+}
+$('go').onclick=()=>fetch('/api/next',{method:'POST'}).then(tick);
+$('play').onclick=()=>fetch('/api/toggle',{method:'POST'}).then(()=>setTimeout(tick,300));
+$('auto').onclick=()=>fetch('/api/auto').then(tick);
+$('fade').oninput=e=>{ $('fadeV').textContent=(+e.target.value).toFixed(1)+' sn';
+  fetch('/api/fade?v='+e.target.value); };
+document.querySelectorAll('.modes button').forEach(b=>{
+  b.onclick=()=>fetch('/api/mode?v='+b.dataset.m).then(tick);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'){e.preventDefault();$('go').click();}
+  if(e.key===' '){e.preventDefault();$('play').click();}
+});
+setInterval(tick,900); tick();
+</script></body></html>

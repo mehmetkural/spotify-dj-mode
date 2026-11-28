@@ -61,6 +61,33 @@ python3 -m pip install numpy
 
 `DJ-Mode.command` dosyasına çift tıklayarak da sunucuyu başlatabilirsin.
 
+### Sunucuyu kalıcı servis yapmak (önerilir)
+
+Sunucu terminal oturumuna bağlı kalmasın, açılışta başlasın ve çökerse geri gelsin:
+
+```bash
+mkdir -p ~/Library/LaunchAgents
+cat > ~/Library/LaunchAgents/local.djmode.server.plist <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>local.djmode.server</string>
+  <key>ProgramArguments</key><array>
+    <string>$(which python3)</string>
+    <string>djmode/server.py</string>
+  </array>
+  <key>WorkingDirectory</key><string>$(pwd)</string>
+  <key>EnvironmentVariables</key><dict><key>DJ_NO_OPEN</key><string>1</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>3</integer>
+</dict></plist>
+PLIST
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.djmode.server.plist
+```
+
+Durdurmak için: `launchctl bootout gui/$(id -u)/local.djmode.server`
+
 ## Kullanım
 
 Menü çubuğundaki **DJ** yazısına tıkla:

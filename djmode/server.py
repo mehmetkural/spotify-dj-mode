@@ -5,7 +5,7 @@ Spotify API iki sarki ust uste calamaz; bu yuzden gecis, sistem sesi
 yumusakca kisilip yeni parca baslatilip tekrar acilarak yapilir.
 """
 import json, os, subprocess, sys, threading, time, urllib.parse
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -372,7 +372,8 @@ class H(BaseHTTPRequestHandler):
                          "bpm": nxt.get("bpm"), "key": nxt.get("key_out")} if nxt else None,
                 "auto": STATE["auto"], "fade": STATE["fade"], "busy": STATE["busy"], "last": STATE["last"],
                 "mode": STATE["mode"], "modes": list(MODES.keys()),
-                "predicted": predicted() if STATE["mode"] == "oto" else None,
+                "predicted": (pick_mode(nxt["bpm"] - cur["bpm"])
+                              if (STATE["mode"] == "oto" and cur.get("bpm") and nxt.get("bpm")) else None),
                 "last_mode": STATE.get("last_mode"),
                 "volume": get_volume(),
             })
@@ -410,6 +411,7 @@ class H(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"DJ Mode -> http://127.0.0.1:{PORT}")
-    subprocess.run(["open", f"http://127.0.0.1:{PORT}"], check=False)
-    HTTPServer(("127.0.0.1", PORT), H).serve_forever()
+    print(f"DJ Mode -> http://127.0.0.1:{PORT}", flush=True)
+    if not os.environ.get("DJ_NO_OPEN"):
+        subprocess.run(["open", f"http://127.0.0.1:{PORT}"], check=False)
+    ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

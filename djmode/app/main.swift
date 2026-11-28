@@ -32,6 +32,7 @@ struct StateResp: Codable {
 final class Model: ObservableObject {
     @Published var s: StateResp?
     @Published var offline = false
+    var fails = 0
     @Published var auto = false
     @Published var fade: Double = 1.5
     @Published var busy = false
@@ -57,16 +58,23 @@ final class Model: ObservableObject {
         guard let url = URL(string: base + "/api/state") else { return }
         URLSession.shared.dataTask(with: url) { data, _, err in
             Task { @MainActor in
-                guard let data = data, err == nil else { self.offline = true; return }
+                guard let data = data, err == nil else {
+                    self.fails += 1
+                    if self.fails >= 3 { self.offline = true }
+                    return
+                }
                 do {
                     let r = try JSONDecoder().decode(StateResp.self, from: data)
-                    self.s = r; self.offline = false
+                    self.s = r; self.offline = false; self.fails = 0
                     if let a = r.auto { self.auto = a }
                     if let f = r.fade { self.fade = f }
                     if let b = r.busy { self.busy = b }
                     if let mo = r.mode { self.mode = mo }
                     self.predicted = r.predicted
-                } catch { self.offline = true }
+                } catch {
+                    self.fails += 1
+                    if self.fails >= 3 { self.offline = true }
+                }
             }
         }.resume()
     }
